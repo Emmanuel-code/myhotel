@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
+import { DEMO_MODE } from "@/lib/demo";
 import spaImg from "@/assets/spa.jpg";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,12 +45,13 @@ export default function Spa() {
       });
       if (error) throw error;
     } catch {
+      if (!DEMO_MODE) { toast.error("Could not send. Please try again or call the hotel."); return; }
       // Offline/paused Supabase — save locally
       const cache = JSON.parse(localStorage.getItem("SK_spa_bookings") || "[]");
       localStorage.setItem("SK_spa_bookings", JSON.stringify([{ name, email, treatment: t.name, date: format(date, "yyyy-MM-dd"), time, created_at: new Date().toISOString() }, ...cache]));
     }
     setDone(true);
-    toast.success("Ritual booked. We await you at the spa.");
+    toast.success(DEMO_MODE ? "Demo only — saved on this device, not sent to the hotel." : "Ritual booked. We await you at the spa.");
   };
 
   return (

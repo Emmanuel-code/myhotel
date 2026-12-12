@@ -56,9 +56,10 @@ export default function FrontDesk() {
     const updatedLocal = localBookings.map((item: any) => item.id === b.id ? { ...item, payment_status: newPayStatus } : item);
     localStorage.setItem("SK_local_bookings", JSON.stringify(updatedLocal));
 
-    try {
-      await supabase.from("bookings").update({ payment_status: newPayStatus } as any).eq("id", b.id);
-    } catch { }
+    const { error } = await supabase.from("bookings").update({ payment_status: newPayStatus } as any).eq("id", b.id);
+    if (error && !String(b.id).startsWith("local-") && !String(b.id).startsWith("demo-")) {
+      toast.error("Could not update payment status: " + error.message); load(); return;
+    }
 
     toast.success(`Payment status for ${b.confirmation_number} marked as ${newPayStatus.toUpperCase()}`);
     logHistory(b.id, "payment_status_changed", { payment_status: newPayStatus, method: b.payment_method });

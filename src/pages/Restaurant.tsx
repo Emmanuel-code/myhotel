@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
+import { DEMO_MODE } from "@/lib/demo";
 const restaurantImg = "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80"; // fine dining plating
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,12 +41,13 @@ export default function Restaurant() {
       });
       if (error) throw error;
     } catch {
+      if (!DEMO_MODE) { toast.error("Could not send. Please try again or call the hotel."); return; }
       // Offline/paused Supabase — save locally
       const cache = JSON.parse(localStorage.getItem("SK_restaurant_reservations") || "[]");
       localStorage.setItem("SK_restaurant_reservations", JSON.stringify([{ name, email, party, date: format(date, "yyyy-MM-dd"), time, venue: "Sankofa Kitchen", created_at: new Date().toISOString() }, ...cache]));
     }
     setDone(true);
-    toast.success("Table reserved. A confirmation is on its way.");
+    toast.success(DEMO_MODE ? "Demo only — saved on this device, not sent to the hotel." : "Table reserved. A confirmation is on its way.");
   };
 
   return (

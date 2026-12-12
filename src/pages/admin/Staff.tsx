@@ -104,7 +104,8 @@ export default function Staff() {
   };
 
   const remove = async (id: string) => {
-    await supabase.from("user_roles").delete().eq("id", id);
+    const { error } = await supabase.from("user_roles").delete().eq("id", id);
+    if (error) { toast.error("Could not revoke role: " + error.message); return; }
     setRows((prev) => prev.filter((r) => r.id !== id));
     toast.success("Role revoked.");
   };

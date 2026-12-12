@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useHotelBrand } from "@/hooks/useHotelBrand";
 import { supabase } from "@/integrations/supabase/client";
-import { saveLocalFallback } from "@/lib/demo";
+import { saveLocalFallback, DEMO_MODE } from "@/lib/demo";
+import { calcBookingTotals } from "@/lib/booking";
 
 const BOOKING_DRAFT_KEY = "SK_booking_draft";
 const steps = ["Dates & Room", "Extras", "Guest Details", "Payment", "Confirmation"];
@@ -41,7 +42,7 @@ export default function Booking() {
   const [guests, setGuests] = useState(Number(params.get("guests") || 2));
   const [picked, setPicked] = useState<string[]>([]);
   const [info, setInfo] = useState({ firstName: "", lastName: "", email: "", phone: "", requests: "" });
-  const [payMethod, setPayMethod] = useState<"paystack" | "in_person" | "stripe">("paystack");
+  const [payMethod, setPayMethod] = useState<"paystack" | "in_person" | "stripe">("in_person");
   const [confirmationNumber, setConfNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [promoInput, setPromoInput] = useState("");
@@ -100,16 +101,13 @@ export default function Booking() {
 
   const selected = rooms.find((r) => r.id === room)!;
   const nights = Math.max(1, differenceInDays(checkOut, checkIn));
-  const roomTotal = selected.price * nights;
   const extrasTotal = picked.reduce((s, id) => s + (extras.find((e) => e.id === id)?.price ?? 0), 0);
-  const discount = promoApplied === "BEJ10" ? Math.round(roomTotal * 0.1) : 0;
-  const taxes = Math.round((roomTotal + extrasTotal - discount) * 0.1);
-  const total = roomTotal + extrasTotal - discount + taxes;
+  const { roomTotal, discount, taxes, total } = calcBookingTotals(selected.price, nights, extrasTotal, promoApplied === "BEJ10");
 
   const applyPromo = () => {
-    if (promoInput.toUpperCase() === "BEJ10") {
+    if (DEMO_MODE && promoInput.toUpperCase() === "BEJ10") {
       setPromoApplied("BEJ10");
-      setPromoStatus("Promo code BEJ10 applied — 10% discount added.");
+      setPromoStatus("Demo promo BEJ10 applied — 10% discount added.");
       toast.success("Promo code applied!");
     } else {
       setPromoStatus("Invalid promo code. Please check and try again.");
@@ -165,8 +163,7 @@ export default function Booking() {
     const conf = "BEJ-" + crypto.randomUUID().split("-")[0].toUpperCase();
     const pickedExtras = picked.map((id) => extras.find((e) => e.id === id)).filter(Boolean);
 
-    try {
-      const { error } = await supabase.from("bookings").insert({
+    const record = {
         user_id: user.id,
         confirmation_number: conf,
         room_id: selected.id,
@@ -184,38 +181,30 @@ export default function Booking() {
         taxes,
         total,
         currency: "GHS",
-        status: "confirmed",
+        // Online payment is NOT connected: never claim paid/confirmed.
+        // Front desk confirms after payment on arrival (or a real gateway later).
+        status: "pending",
+        payment_status: "unpaid",
         special_requests: info.requests,
         guest_first_name: info.firstName,
         guest_last_name: info.lastName,
         guest_email: info.email,
         guest_phone: info.phone,
         payment_method: payMethod,
-      }).select("id").maybeSingle();
-
-      if (error) throw error;
-    } catch {
-      saveLocalFallback("SK_local_bookings", {
-        id: `local-b-${Date.now()}`,
-        user_id: user.id,
-        confirmation_number: conf,
-        room_name: selected.name,
-        room_category: selected.category,
-        room_view: selected.view,
-        room_image: selected.image,
-        check_in: format(checkIn, "yyyy-MM-dd"),
-        check_out: format(checkOut, "yyyy-MM-dd"),
-        guests,
-        nights,
-        total,
-        status: "confirmed",
-        payment_method: payMethod,
-        created_at: new Date().toISOString(),
-      });
+      };
+    if (DEMO_MODE) {
+      saveLocalFallback("SK_local_bookings", { id: `local-b-${Date.now()}`, ...record, created_at: new Date().toISOString() });
+    } else {
+      const { error } = await supabase.from("bookings").insert(record as any).select("id").maybeSingle();
+      if (error) {
+        setSubmitting(false);
+        toast.error("Reservation could not be saved. Please try again or call the hotel.");
+        return;
+      }
     }
 
     setConfNumber(conf);
-    toast.success("Reservation confirmed — confirmation receipt generated.");
+    toast.success(DEMO_MODE ? "Demo reservation saved on this device — no payment taken." : "Reservation request received — pay at the hotel to confirm.");
     setSubmitting(false);
     setStep(steps.length - 1);
   };
@@ -389,13 +378,13 @@ export default function Booking() {
           {/* STEP 3 — Payment */}
           {step === 3 && (
             <div className="animate-fade-in">
-              <h2 className="font-display text-3xl mb-2">Secure payment</h2>
-              <p className="text-muted-foreground mb-8">Encrypted by industry standard. No charge until check-in.</p>
+              <h2 className="font-display text-3xl mb-2">Payment</h2>
+              <p className="text-muted-foreground mb-8">No online charge is taken on this site yet. Reserve now, pay at the hotel.</p>
 
               <div className="grid sm:grid-cols-2 gap-3 mb-8">
                 <button
                   type="button"
-                  onClick={() => setPayMethod("paystack")}
+                  onClick={() => toast.info("Online payment is not connected yet — please choose Pay in Person.")}
                   aria-pressed={payMethod === "paystack"}
                   className={cn(
                     "p-5 border text-left transition-all relative overflow-hidden",
@@ -403,7 +392,7 @@ export default function Booking() {
                   )}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-display text-lg">Paystack Online</span>
+                    <span className="font-display text-lg">Paystack Online — coming soon</span>
                     <CreditCard className="w-5 h-5 text-primary opacity-80" aria-hidden="true" />
                   </div>
                   <p className="text-xs text-muted-foreground mb-3">Mobile Money (MTN, Telecel, AT), Cards & Instant Bank Transfer.</p>
@@ -443,10 +432,10 @@ export default function Booking() {
                       <ShieldCheck className="w-4 h-4" aria-hidden="true" /> 256-Bit SSL Encrypted
                     </div>
                     <p className="text-sm text-foreground mb-2">
-                      Secure checkout powered by <strong>Paystack</strong>. Accepts Ghana MoMo and international cards.
+                      Online checkout is <strong>not connected yet</strong>. No money is taken here.
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Your booking is registered instantly and confirmed with our front desk.
+                      Choose Pay in Person: front desk confirms your room and you pay on arrival.
                     </p>
                   </div>
                 )}
@@ -468,7 +457,7 @@ export default function Booking() {
               <p className="mt-6 text-xs text-muted-foreground text-center">
                 {payMethod === "in_person"
                   ? "By confirming, you agree to our reservation terms and check-in policies."
-                  : "By confirming, you agree to our cancellation policy. Payments processed securely via Paystack."}
+                  : "By confirming, you agree to our cancellation policy. No online payment is taken on this site."}
               </p>
             </div>
           )}
@@ -480,7 +469,7 @@ export default function Booking() {
                 <Check className="w-9 h-9 text-primary" aria-hidden="true" />
               </div>
               <h2 className="font-display text-4xl md:text-5xl mb-4">Welcome, {info.firstName || "guest"}.</h2>
-              <p className="text-muted-foreground text-lg max-w-md mx-auto mb-2">Your reservation is confirmed.</p>
+              <p className="text-muted-foreground text-lg max-w-md mx-auto mb-2">{DEMO_MODE ? "Demo reservation saved — no payment taken, nothing sent to a hotel." : "Reservation request received. Pay at the hotel; front desk confirms your room."}</p>
               {/* ── Fixed: removed false "sent to your inbox" promise ── */}
               <p className="text-sm text-muted-foreground mb-10">
                 Reference: <strong>{confirmationNumber}</strong>

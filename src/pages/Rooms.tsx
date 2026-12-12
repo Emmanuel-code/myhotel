@@ -112,9 +112,9 @@ export default function Rooms() {
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <span className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">{label}</span>
-      <div className="flex gap-2" role="group" aria-label={label}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {children}
       </div>
     </div>

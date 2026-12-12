@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
+import { DEMO_MODE } from "@/lib/demo";
 const eventsImg = "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80"; // garden wedding table setting
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,12 +31,13 @@ export default function Events() {
       });
       if (error) throw error;
     } catch {
+      if (!DEMO_MODE) { toast.error("Could not send. Please try again or call the hotel."); return; }
       // Offline fallback: save locally
       const inquiries = JSON.parse(localStorage.getItem("SK_event_inquiries") || "[]");
       localStorage.setItem("SK_event_inquiries", JSON.stringify([{ ...form, id: Date.now(), created_at: new Date().toISOString() }, ...inquiries]));
     }
     setDone(true);
-    toast.success("Inquiry received — our events director will be in touch within 24 hours.");
+    toast.success(DEMO_MODE ? "Demo only — saved on this device, not sent to the hotel." : "Inquiry received — our events director will be in touch within 24 hours.");
   };
 
   return (

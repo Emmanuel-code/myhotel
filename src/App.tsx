@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,30 +8,30 @@ import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminGuard from "@/components/admin/AdminGuard";
 import ScrollToTop from "@/components/ScrollToTop";
-import Index from "./pages/Index";
-import Rooms from "./pages/Rooms";
-import RoomDetail from "./pages/RoomDetail";
-import Booking from "./pages/Booking";
-import Restaurant from "./pages/Restaurant";
-import Spa from "./pages/Spa";
-import Events from "./pages/Events";
-import Auth from "./pages/Auth";
-import ForgotPassword from "./pages/ForgotPassword";
-import Dashboard from "./pages/Dashboard";
-import Invoice from "./pages/Invoice";
-import NotFound from "./pages/NotFound";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import FrontDesk from "./pages/admin/FrontDesk";
-import Housekeeping from "./pages/admin/Housekeeping";
-import RestaurantAdmin from "./pages/admin/RestaurantAdmin";
-import SpaAdmin from "./pages/admin/SpaAdmin";
-import Staff from "./pages/admin/Staff";
-import Scheduling from "./pages/admin/Scheduling";
-import CMS from "./pages/admin/CMS";
-import Marketing from "./pages/admin/Marketing";
-import Concierge from "./pages/admin/Concierge";
-import Notifications from "./pages/admin/Notifications";
-import ClaimOwnership from "./pages/admin/ClaimOwnership";
+const Index = lazy(() => import("./pages/Index"));
+const Rooms = lazy(() => import("./pages/Rooms"));
+const RoomDetail = lazy(() => import("./pages/RoomDetail"));
+const Booking = lazy(() => import("./pages/Booking"));
+const Restaurant = lazy(() => import("./pages/Restaurant"));
+const Spa = lazy(() => import("./pages/Spa"));
+const Events = lazy(() => import("./pages/Events"));
+const Auth = lazy(() => import("./pages/Auth"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Invoice = lazy(() => import("./pages/Invoice"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const FrontDesk = lazy(() => import("./pages/admin/FrontDesk"));
+const Housekeeping = lazy(() => import("./pages/admin/Housekeeping"));
+const RestaurantAdmin = lazy(() => import("./pages/admin/RestaurantAdmin"));
+const SpaAdmin = lazy(() => import("./pages/admin/SpaAdmin"));
+const Staff = lazy(() => import("./pages/admin/Staff"));
+const Scheduling = lazy(() => import("./pages/admin/Scheduling"));
+const CMS = lazy(() => import("./pages/admin/CMS"));
+const Marketing = lazy(() => import("./pages/admin/Marketing"));
+const Concierge = lazy(() => import("./pages/admin/Concierge"));
+const Notifications = lazy(() => import("./pages/admin/Notifications"));
+const ClaimOwnership = lazy(() => import("./pages/admin/ClaimOwnership"));
 import FloatingConcierge from "@/components/FloatingConcierge";
 import WelcomeModal from "@/components/WelcomeModal";
 import ThemePicker from "@/components/ThemePicker";
@@ -49,7 +50,7 @@ const App = () => (
       <BrowserRouter>
         <ScrollToTop />
         <AuthProvider>
-          <main id="main-content">
+          <main id="main-content"><Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/rooms" element={<Rooms />} />
@@ -77,7 +78,7 @@ const App = () => (
               <Route path="/admin/notifications" element={<AdminGuard><Notifications /></AdminGuard>} />
 
               <Route path="*" element={<NotFound />} />
-            </Routes>
+            </Routes></Suspense>
           </main>
           <FloatingConcierge />
           <WelcomeModal />

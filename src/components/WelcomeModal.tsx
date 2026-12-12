@@ -10,8 +10,9 @@ export default function WelcomeModal() {
   const { hasCustomBrand, setBrand } = useHotelBrand();
   const [name, setName] = useState("");
   const [town, setTown] = useState("");
+  const [dismissed, setDismissed] = useState(() => { try { return sessionStorage.getItem("SK_welcome_dismissed") === "1"; } catch { return false; } });
 
-  if (hasCustomBrand) return null;
+  if (hasCustomBrand || dismissed) return null;
 
   const ready = name.trim().length > 0;
 
@@ -21,7 +22,7 @@ export default function WelcomeModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0d0d10]/97 backdrop-blur-sm p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0d0d10]/95 backdrop-blur-sm p-6 overflow-y-auto">
       <form onSubmit={submit} className="max-w-xl w-full text-center py-10">
         <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-amber-200/80 mb-6">
           <Sparkles className="w-3.5 h-3.5" />
@@ -82,6 +83,7 @@ export default function WelcomeModal() {
           ✨ Make it mine
         </button>
 
+        <div><button type="button" onClick={() => { try { sessionStorage.setItem("SK_welcome_dismissed", "1"); } catch {} setDismissed(true); }} className="mt-6 text-xs uppercase tracking-[0.25em] text-neutral-400 underline underline-offset-4">Just look around</button></div>
         <p className="mt-8 text-xs text-neutral-600">
           Your details stay in this browser — nothing is sent anywhere.
         </p>
