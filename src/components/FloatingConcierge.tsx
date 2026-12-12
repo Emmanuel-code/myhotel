@@ -111,7 +111,7 @@ export default function FloatingConcierge() {
   return (
     <>
       {/* Floating trigger */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50">
         {!open && (
           <button
             ref={triggerRef}
@@ -119,7 +119,7 @@ export default function FloatingConcierge() {
             aria-label="Open AI Concierge Chat"
             aria-expanded={false}
             aria-haspopup="dialog"
-            className="group relative flex items-center gap-3 px-5 py-3.5 rounded-full bg-[#120F0C] text-amber-200 border border-amber-500/30 shadow-[0_12px_40px_rgba(186,140,59,0.25)] hover:shadow-[0_16px_50px_rgba(186,140,59,0.45)] hover:border-amber-400/60 hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-md"
+            className="group relative flex items-center gap-3 p-3.5 md:px-5 md:py-3.5 rounded-full bg-[#120F0C] text-amber-200 border border-amber-500/30 shadow-[0_12px_40px_rgba(186,140,59,0.25)] hover:shadow-[0_16px_50px_rgba(186,140,59,0.45)] hover:border-amber-400/60 hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-md"
           >
             {/* Decorative pulse — hidden from AT */}
             <span className="absolute inset-0 rounded-full bg-amber-400/15 animate-ping duration-1000 -z-10" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function FloatingConcierge() {
               <Sparkles className="w-5 h-5 text-amber-300 group-hover:rotate-12 transition-transform duration-300" />
               <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full" />
             </div>
-            <span className="text-[11px] uppercase tracking-[0.24em] font-medium text-amber-100 group-hover:text-white transition-colors">
+            <span className="hidden md:inline text-[11px] uppercase tracking-[0.24em] font-medium text-amber-100 group-hover:text-white transition-colors">
               24/7 AI
             </span>
           </button>

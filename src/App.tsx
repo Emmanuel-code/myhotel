@@ -35,6 +35,7 @@ const ClaimOwnership = lazy(() => import("./pages/admin/ClaimOwnership"));
 import FloatingConcierge from "@/components/FloatingConcierge";
 import WelcomeModal from "@/components/WelcomeModal";
 import ThemePicker from "@/components/ThemePicker";
+import MobileActionBar from "@/components/MobileActionBar";
 import { BrandProvider } from "@/hooks/useHotelBrand";
 import { ThemeProvider } from "@/hooks/useDemoTheme";
 
@@ -80,6 +81,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes></Suspense>
           </main>
+          <MobileActionBar />
           <FloatingConcierge />
           <WelcomeModal />
           <ThemePicker />

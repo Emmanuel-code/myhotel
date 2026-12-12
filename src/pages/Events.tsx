@@ -4,7 +4,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
 import { DEMO_MODE } from "@/lib/demo";
-const eventsImg = "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80"; // garden wedding table setting
+import eventsImg from "@/assets/events.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useHotelBrand } from "@/hooks/useHotelBrand";

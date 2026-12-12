@@ -1,7 +1,7 @@
 import lakeSuite from "@/assets/room-lake-suite.jpg";
 import gardenVilla from "@/assets/room-garden-villa.jpg";
 import penthouse from "@/assets/room-penthouse.jpg";
-const deluxe = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80"; // garden-view bedroom
+import deluxe from "@/assets/room-deluxe.jpg";
 import expBoat from "@/assets/exp-boat.jpg";
 import expChef from "@/assets/exp-chef.jpg";
 import expRose from "@/assets/exp-lavender.jpg";

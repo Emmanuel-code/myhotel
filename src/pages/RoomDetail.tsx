@@ -27,7 +27,7 @@ export default function RoomDetail() {
     <div className="bg-background text-foreground min-h-screen">
       <Navigation />
 
-      <section className="relative h-[80vh] min-h-[600px] overflow-hidden">
+      <section className="relative h-[62svh] min-h-[440px] md:h-[80vh] md:min-h-[600px] overflow-hidden">
         <img src={room.image} alt={room.name} className="absolute inset-0 w-full h-full object-cover animate-ken-burns" />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-foreground/30" />
         <div className="relative h-full flex flex-col justify-end container-prose pb-20 text-background">
@@ -76,11 +76,11 @@ export default function RoomDetail() {
               <span className="text-xs uppercase tracking-[0.28em] text-muted-foreground">/ night</span>
             </div>
             <p className="text-sm text-muted-foreground mb-8 leading-relaxed">
-              Rate includes breakfast for two, daily turndown, complimentary spa access and our welcome amaro at arrival.
+              Reserve online and pay at the hotel. Our front desk confirms every request by phone or WhatsApp.
             </p>
             <Link to={`/booking?room=${room.id}`} className="btn-gilded w-full">Reserve this residence</Link>
             <div className="mt-6 text-[10px] uppercase tracking-[0.32em] text-muted-foreground text-center">
-              Best rate guaranteed · Free cancellation 14 days prior
+              No payment taken online · Front desk confirms your stay
             </div>
           </div>
         </aside>

@@ -131,7 +131,7 @@ export default function FrontDesk() {
 
   return (
     <AdminLayout eyebrow="Reservations" title="Front Desk">
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-3 gap-2 md:gap-4 mb-6">
         <Stat icon={<DoorOpen className="w-4 h-4" />} label="Arrivals today" value={arrivalsToday} />
         <Stat icon={<BedDouble className="w-4 h-4" />} label="In-house" value={inHouse} />
         <Stat icon={<DoorClosed className="w-4 h-4" />} label="Departures today" value={departuresToday} />
@@ -143,7 +143,7 @@ export default function FrontDesk() {
         <div className="flex gap-2 flex-wrap">
           {["all", ...STATUS].map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] border ${filter === s ? "border-amber-200 text-amber-200" : "border-white/10 text-neutral-400 hover:text-neutral-100"}`}>
+              className={`px-3 min-h-[40px] text-[11px] uppercase tracking-[0.12em] border ${filter === s ? "border-amber-200 text-amber-200" : "border-white/10 text-neutral-400 hover:text-neutral-100"}`}>
               {s.replace("_", " ")}
             </button>
           ))}
@@ -151,8 +151,8 @@ export default function FrontDesk() {
         <div className="ml-auto text-xs text-neutral-500">{filtered.length} reservations</div>
       </div>
 
-      <div className="rounded-sm border border-white/5 overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="rounded-sm border border-white/5 overflow-x-auto">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-white/[0.03] text-[10px] uppercase tracking-[0.25em] text-neutral-400">
             <tr>{["Conf #", "Guest", "Room", "Dates", "Room #", "Total", "Payment", "Status", "Actions"].map((h) => <th key={h} className="text-left px-4 py-3">{h}</th>)}</tr>
           </thead>
@@ -275,7 +275,7 @@ export default function FrontDesk() {
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
   return (
     <div className="rounded-sm border border-white/5 bg-white/[0.02] p-5">
-      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-neutral-400">{icon}{label}</div>
+      <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] md:tracking-[0.3em] text-neutral-400 break-words">{icon}{label}</div>
       <div className="font-display text-4xl mt-2 text-amber-200">{value}</div>
     </div>
   );

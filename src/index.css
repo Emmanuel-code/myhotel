@@ -153,7 +153,7 @@
   }
   .hairline { @apply h-px w-12 bg-primary/70; }
   .eyebrow {
-    @apply uppercase tracking-[0.34em] text-[11px] font-medium text-primary;
+    @apply uppercase tracking-[0.22em] md:tracking-[0.34em] text-[11px] font-medium text-primary;
   }
   .container-prose { @apply mx-auto max-w-7xl px-6 md:px-10; }
   .btn-gilded {

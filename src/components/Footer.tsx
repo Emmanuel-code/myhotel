@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
+import { HOTEL_PHONE_DISPLAY, HOTEL_PHONE_TEL, HOTEL_EMAIL, whatsappLink } from "@/lib/contact";
 import { accolades } from "@/data/hotel";
 import { useHotelBrand } from "@/hooks/useHotelBrand";
 import { useDemoTheme } from "@/hooks/useDemoTheme";
@@ -29,15 +30,17 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-primary" />
-                <span>+233 (0) 50 123 4567</span>
+                <a href={`tel:${HOTEL_PHONE_TEL}`} className="hover:text-primary py-1">{HOTEL_PHONE_DISPLAY}</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-primary" />
-                <span>reservations@yourhotel.com</span>
+                <a href={`mailto:${HOTEL_EMAIL}`} className="hover:text-primary py-1">{HOTEL_EMAIL}</a>
               </div>
             </div>
             <div className="flex gap-5 mt-6">
-              <a href="mailto:reservations@yourhotel.com" aria-label="Email" className="hover:text-primary transition-colors"><Mail className="w-4 h-4" /></a>
+              <a href={`mailto:${HOTEL_EMAIL}`} aria-label="Email" className="hover:text-primary transition-colors p-2 -m-2"><Mail className="w-5 h-5" /></a>
+              <a href={whatsappLink(`Hello ${brand.name}, I would like to ask about a room.`)} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="hover:text-primary transition-colors p-2 -m-2"><MessageCircle className="w-5 h-5" /></a>
+              <a href={`tel:${HOTEL_PHONE_TEL}`} aria-label="Call" className="hover:text-primary transition-colors p-2 -m-2"><Phone className="w-5 h-5" /></a>
             </div>
           </div>
 

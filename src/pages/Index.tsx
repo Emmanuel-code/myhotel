@@ -27,7 +27,7 @@ export default function Index() {
       <Navigation transparent />
 
       {/* HERO */}
-      <section className="relative h-screen min-h-[760px] w-full overflow-hidden">
+      <section className="relative h-[92svh] min-h-[600px] md:h-screen md:min-h-[760px] w-full overflow-hidden">
         <img
           src={heroVilla}
           alt={`${brand.name} ${brand.town} at golden hour`}
@@ -70,8 +70,14 @@ export default function Index() {
             </div>
           </div>
 
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link to="/booking" className="btn-gilded min-h-[48px] w-full sm:w-auto">Book your stay</Link>
+            <Link to="/rooms" className="btn-ghost-line min-h-[48px] w-full sm:w-auto !text-white border-white/50">See rooms &amp; prices</Link>
+          </div>
+          <p className="mt-5 text-sm text-white/85">Reserve online, pay at the hotel · 24/7 front desk · Secured parking</p>
+
           <div
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center reveal-wrapper"
+            className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center reveal-wrapper"
           >
             <div className="reveal-text flex flex-col items-center" style={{ animationDelay: "600ms" }}>
               <div className="text-[9px] tracking-[0.4em] uppercase text-white/60 mb-3">Scroll to explore</div>

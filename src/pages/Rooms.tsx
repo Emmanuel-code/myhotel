@@ -37,7 +37,7 @@ export default function Rooms() {
     <div className="bg-background text-foreground min-h-screen">
       <Navigation />
 
-      <section className="container-prose pt-40 pb-12">
+      <section className="container-prose pt-28 md:pt-40 pb-6 md:pb-12">
         <SectionHeading
           eyebrow="Accommodations"
           title="Suites, Villas & Penthouses"
@@ -46,8 +46,8 @@ export default function Rooms() {
       </section>
 
       {/* Filters */}
-      <section className="container-prose pb-12">
-        <div className="flex flex-wrap items-center gap-8 border-y border-border py-6">
+      <section className="container-prose pb-8 md:pb-12">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-y border-border py-4 md:py-6">
           <Group label="Type">
             {categories.map((c) => (
               <Chip key={c} active={cat === c} onClick={() => setCat(c)} ariaLabel={`Filter by ${c} rooms`}>
@@ -55,7 +55,7 @@ export default function Rooms() {
               </Chip>
             ))}
           </Group>
-          <Group label="View">
+          <Group label="View" className="hidden md:flex">
             {views.map((v) => (
               <Chip key={v} active={view === v} onClick={() => setView(v)} ariaLabel={`Filter by ${v} view`}>
                 {v}
@@ -80,6 +80,7 @@ export default function Rooms() {
         </div>
       </section>
 
+      <p className="container-prose pb-6 text-sm text-muted-foreground" aria-live="polite">{filtered.length} {filtered.length === 1 ? "room" : "rooms"} · prices per night, pay at the hotel</p>
       {/* Grid */}
       <section className="container-prose pb-32">
         {filtered.length === 0 ? (
@@ -110,9 +111,9 @@ export default function Rooms() {
   );
 }
 
-function Group({ label, children }: { label: string; children: React.ReactNode }) {
+function Group({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className={`flex flex-wrap items-center gap-4 ${className}`}>
       <span className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">{label}</span>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {children}
@@ -139,7 +140,7 @@ function Chip({
       aria-pressed={active}
       aria-label={ariaLabel}
       className={cn(
-        "px-4 py-2 text-xs uppercase tracking-[0.24em] border transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary",
+        "px-4 min-h-[44px] text-xs uppercase tracking-[0.18em] border transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary",
         active
           ? "bg-foreground text-background border-foreground font-medium"
           : "border-border text-foreground hover:border-foreground"

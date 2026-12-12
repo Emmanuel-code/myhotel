@@ -14,6 +14,7 @@ import { useHotelBrand } from "@/hooks/useHotelBrand";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLocalFallback, DEMO_MODE } from "@/lib/demo";
 import { calcBookingTotals } from "@/lib/booking";
+import { whatsappLink } from "@/lib/contact";
 
 const BOOKING_DRAFT_KEY = "SK_booking_draft";
 const steps = ["Dates & Room", "Extras", "Guest Details", "Payment", "Confirmation"];
@@ -213,7 +214,7 @@ export default function Booking() {
     <div className="bg-background text-foreground min-h-screen">
       <Navigation />
 
-      <section className="container-prose pt-40 pb-12">
+      <section className="container-prose pt-28 md:pt-40 pb-6 md:pb-12">
         <div className="eyebrow mb-3">Reservations</div>
         <h1 className="font-display text-4xl md:text-6xl leading-[1.05]">Reserve your stay</h1>
       </section>
@@ -221,7 +222,7 @@ export default function Booking() {
       {/* ── Stepper — clickable for completed steps ───────────────────────── */}
       <section className="container-prose">
         <ol
-          className="flex flex-wrap gap-x-10 gap-y-3 border-y border-border py-5"
+          className="flex flex-nowrap md:flex-wrap gap-x-4 md:gap-x-10 gap-y-3 border-y border-border py-4 md:py-5 overflow-x-auto"
           aria-label="Booking progress"
         >
           {steps.map((s, i) => {
@@ -249,7 +250,7 @@ export default function Booking() {
                     {isComplete ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : i + 1}
                   </span>
                   <span className={cn(
-                    "text-[11px] uppercase tracking-[0.28em]",
+                    "text-[11px] uppercase tracking-[0.18em] md:tracking-[0.28em] whitespace-nowrap " + (isCurrent ? "" : "hidden md:inline"),
                     isCurrent ? "text-foreground"
                       : isComplete ? "text-foreground/70 group-hover:text-foreground transition-colors"
                         : "text-muted-foreground"
@@ -263,7 +264,7 @@ export default function Booking() {
         </ol>
       </section>
 
-      <section className="container-prose py-16 grid lg:grid-cols-[1.5fr_1fr] gap-16">
+      <section className="container-prose py-10 md:py-16 grid lg:grid-cols-[1.5fr_1fr] gap-10 lg:gap-16">
         <div>
           {/* STEP 0 — Dates & Room */}
           {step === 0 && (
@@ -284,13 +285,13 @@ export default function Booking() {
                 <div className="grid gap-4">
                   {rooms.map((r) => (
                     <label key={r.id} className={cn(
-                      "flex gap-6 p-5 border cursor-pointer transition-all",
+                      "flex gap-4 md:gap-6 p-4 md:p-5 border cursor-pointer transition-all min-w-0",
                       room === r.id ? "border-primary bg-primary/5" : "border-border hover:border-foreground"
                     )}>
                       <input type="radio" checked={room === r.id} onChange={() => setRoom(r.id)} className="sr-only" />
-                      <img src={r.image} alt={r.name} loading="lazy" className="w-32 h-32 object-cover" />
-                      <div className="flex-1">
-                        <div className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">{r.category} · {r.view} View</div>
+                      <img src={r.image} alt={r.name} loading="lazy" className="w-20 h-24 sm:w-32 sm:h-32 object-cover shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[10px] uppercase tracking-[0.2em] md:tracking-[0.32em] text-muted-foreground">{r.category} · {r.view} View</div>
                         <div className="font-display text-2xl">{r.name}</div>
                         <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{r.shortDescription}</p>
                       </div>
@@ -488,20 +489,26 @@ export default function Booking() {
                   <div className="text-muted-foreground">Total</div><div className="font-display text-lg text-primary">₵{total.toLocaleString()}</div>
                 </div>
               </div>
-              <div className="mt-10 flex justify-center gap-4">
-                <Link to="/dashboard" className="btn-gilded">View my dashboard</Link>
-                <Link to="/rooms" className="btn-ghost-line">Browse more</Link>
+              <div className="mt-10 flex flex-col sm:flex-row justify-center gap-3">
+                <a
+                  href={whatsappLink(`Hello, I just made a reservation request. Reference ${confirmationNumber}, ${selected.name}, ${format(checkIn, "EEE d MMM yyyy")} to ${format(checkOut, "EEE d MMM yyyy")}, ${guests} guest(s), total GH₵${total.toLocaleString()}. Please confirm my room.`)}
+                  target="_blank" rel="noreferrer" className="btn-gilded min-h-[48px]"
+                >
+                  Confirm faster on WhatsApp
+                </a>
+                <Link to="/dashboard" className="btn-ghost-line min-h-[48px]">View my dashboard</Link>
               </div>
+              <p className="mt-4 text-sm text-muted-foreground">Screenshot this reference, or send it to us on WhatsApp so front desk can confirm quickly.</p>
             </div>
           )}
 
           {/* ── Navigation buttons ────────────────────────────────────────── */}
           {step < 4 && (
-            <div className="flex justify-between mt-12 pt-8 border-t border-border">
+            <div className="flex justify-between items-center gap-4 mt-12 pt-8 border-t border-border sticky bottom-0 bg-background/95 backdrop-blur py-4 -mx-2 px-2 z-30">
               <button
                 onClick={back}
                 disabled={step === 0}
-                className="flex items-center gap-2 text-xs uppercase tracking-[0.28em] disabled:opacity-30"
+                className="flex items-center gap-2 min-h-[48px] px-2 text-xs uppercase tracking-[0.2em] disabled:opacity-30"
                 aria-label={step === 0 ? "Cannot go back from first step" : "Go to previous step"}
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" /> Back

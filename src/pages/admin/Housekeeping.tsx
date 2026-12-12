@@ -106,10 +106,10 @@ export default function Housekeeping() {
 
   return (
     <AdminLayout eyebrow="Operations · Live" title="Housekeeping">
-      <div className="grid grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 md:gap-4 mb-8">
         {STATUSES.map((s) => (
           <div key={s} className={`p-4 rounded-sm border ${COLORS[s]}`}>
-            <div className="text-[10px] uppercase tracking-[0.25em] opacity-80">{s.replace("_", " ")}</div>
+            <div className="text-[10px] uppercase tracking-[0.1em] md:tracking-[0.25em] opacity-80 break-words">{s.replace("_", " ")}</div>
             <div className="font-display text-3xl mt-1">{counts[s] ?? 0}</div>
           </div>
         ))}

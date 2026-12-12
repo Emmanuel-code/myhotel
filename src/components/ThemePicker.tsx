@@ -23,7 +23,7 @@ export default function ThemePicker() {
   };
 
   return (
-    <div className="fixed bottom-6 left-6 z-[90] flex flex-col items-start gap-3">
+    <div className="fixed bottom-20 left-4 md:bottom-6 md:left-6 z-[90] flex flex-col items-start gap-3">
       {open && (
         <div className="w-64 rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-4 shadow-lift">
           <p className="eyebrow mb-1">Demo theme</p>
