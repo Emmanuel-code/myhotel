@@ -2,14 +2,17 @@ import { useState, useEffect, useRef } from "react";
 import { MessageSquare, X, Send, Sparkles, Bot, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useHotelBrand } from "@/hooks/useHotelBrand";
+import { HOTEL_PHONE_DISPLAY } from "@/lib/contact";
+import { conciergeFallback, conciergeGreeting, roomSummary } from "@/lib/concierge";
 
 type Msg = { role: "user" | "assistant"; content: string; time: string };
 
-const QUICK_QUESTIONS = [
-  "What suites or villas are available?",
+const quickQuestions = (town: string) => [
+  "What rooms are available and what are the prices?",
   "Tell me about the dining and cuisine",
-  "How does Pay in Person or Paystack work?",
-  "What local attractions are near Navrongo?"
+  "How do I pay?",
+  `What can I visit near ${town || "the hotel"}?`,
 ];
 
 function now() {
@@ -17,14 +20,18 @@ function now() {
 }
 
 export default function FloatingConcierge() {
+  const { brand } = useHotelBrand();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: "assistant",
-      content: "Hello and welcome to Your Hotel Navrongo! I am your 24/7 AI Concierge. How may I assist you with reservations, dining, amenities, or local experiences today?",
-      time: now(),
-    }
+    { role: "assistant", content: conciergeGreeting(brand), time: now() },
   ]);
+
+  // Keep the greeting in step if the demo is personalized after mount.
+  useEffect(() => {
+    setMessages((m) =>
+      m.length === 1 ? [{ ...m[0], content: conciergeGreeting(brand) }] : m
+    );
+  }, [brand]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -71,24 +78,18 @@ export default function FloatingConcierge() {
 
     try {
       const { data, error } = await supabase.functions.invoke("ai-concierge", {
-        body: { message: text, history: newHistory.slice(-10).map(({ role, content }) => ({ role, content })) },
+        body: {
+          message: text,
+          history: newHistory.slice(-10).map(({ role, content }) => ({ role, content })),
+          hotel: { name: brand.name, town: brand.town, phone: HOTEL_PHONE_DISPLAY },
+          rooms: roomSummary,
+        },
       });
 
       clearTimeout(timeout);
 
       if (error || !data?.reply) {
-        // Contextual offline fallback
-        const lower = text.toLowerCase();
-        let fallback = "Thank you for asking! Your Hotel in Navrongo, Ghana offers Executive Suites and Villas, gourmet Sahelian & Continental cuisine, full spa rituals, and flexible payment (Paystack & Pay in Person). Our front desk is available 24/7 at +233 (0) 50 123 4567.";
-        if (lower.includes("suite") || lower.includes("room") || lower.includes("price") || lower.includes("villa"))
-          fallback = "We offer Executive Suites, Deluxe Rooms, and Garden Villas from ₵220/night. Explore full photos and amenities on our Suites & Villas page, or reserve online anytime!";
-        else if (lower.includes("dining") || lower.includes("food") || lower.includes("restaurant") || lower.includes("breakfast"))
-          fallback = "Sankofa Kitchen serves authentic Northern Ghanaian specialties alongside Continental gastronomy and curated wines. Breakfast can be delivered directly to your terrace.";
-        else if (lower.includes("pay") || lower.includes("momo") || lower.includes("paystack"))
-          fallback = "You can pay securely online with Paystack (MTN Mobile Money, Telecel Cash, Visa/Mastercard) or choose 'Pay in Person' — Cash, MoMo, or POS upon arrival at our front desk.";
-        else if (lower.includes("attraction") || lower.includes("navrongo") || lower.includes("cathedral") || lower.includes("paga"))
-          fallback = "Your Hotel is minutes from the Navrongo Mud Cathedral, CKT-UTAS, Paga Crocodile Sanctuary, and Sirigu Pottery & Art village. Our concierge organises guided regional excursions.";
-
+        const fallback = conciergeFallback(brand, text);
         setMessages(m => [...m, { role: "assistant", content: fallback, time: now() }]);
       } else {
         setMessages(m => [...m, { role: "assistant", content: data.reply, time: now() }]);
@@ -99,8 +100,8 @@ export default function FloatingConcierge() {
       setMessages(m => [...m, {
         role: "assistant",
         content: isTimeout
-          ? "I apologise — my response timed out. Please try again or reach us directly at +233 (0) 50 123 4567."
-          : "I apologise for the inconvenience. Please try again or call our front desk at +233 (0) 50 123 4567.",
+          ? `I apologise — my response timed out. Please try again or reach ${brand.name} directly at ${HOTEL_PHONE_DISPLAY}.`
+          : `I apologise for the inconvenience. Please try again or call the ${brand.name} front desk at ${HOTEL_PHONE_DISPLAY}.`,
         time: now(),
       }]);
     } finally {
@@ -146,7 +147,7 @@ export default function FloatingConcierge() {
           <aside
             role="dialog"
             aria-modal="true"
-            aria-label="Your Hotel AI Concierge"
+            aria-label={`${brand.name} AI Concierge`}
             className="fixed bottom-6 right-6 z-50 w-[92vw] sm:w-[400px] h-[580px] max-h-[85vh] bg-background border border-border/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
           >
             {/* Header */}
@@ -159,7 +160,7 @@ export default function FloatingConcierge() {
                   <div className="font-display text-base text-primary-glow leading-tight">Your AI Concierge</div>
                   <div className="text-[10px] text-background/60 uppercase tracking-[0.2em] flex items-center gap-1.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                    Always Online · Navrongo
+                    Always Online{brand.town ? ` · ${brand.town}` : ""}
                   </div>
                 </div>
               </div>
@@ -216,7 +217,7 @@ export default function FloatingConcierge() {
             {/* Quick Questions */}
             {messages.length <= 2 && (
               <div className="p-3 bg-card border-t border-border/50 flex flex-wrap gap-1.5">
-                {QUICK_QUESTIONS.map((q) => (
+                {quickQuestions(brand.town).map((q) => (
                   <button
                     key={q}
                     onClick={() => send(q)}

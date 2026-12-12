@@ -6,9 +6,42 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SYSTEM_PROMPT = `You are the Your Hotel concierge — a premier luxury hotel in Navrongo, Upper East Region, Ghana.
-You assist guests with room bookings, dining at YourRestaurant, conference reservations, and excursions around Navrongo (such as the Navrongo Mud Cathedral, Paga Crocodile Sanctuary, Sirigu pottery village, and CKT-UTAS campus).
-Tone: Warm, hospitable, sophisticated, and helpful.`;
+// Hotel identity, rooms, and knowledge arrive from the client (the demo is
+// personalized per prospect). Sanitize hard: short, single-line strings only.
+const clean = (v: unknown, max: number): string =>
+  typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, max) : "";
+
+function systemPrompt(body: any): string {
+  const name = clean(body?.hotel?.name, 80) || "Your Hotel";
+  const town = clean(body?.hotel?.town, 60);
+  const phone = clean(body?.hotel?.phone, 30);
+  const rooms = (Array.isArray(body?.rooms) ? body.rooms : [])
+    .slice(0, 12)
+    .map((r: any) => {
+      const rn = clean(r?.name, 80);
+      const price = Number(r?.price);
+      return rn && Number.isFinite(price) && price > 0 ? `- ${rn}: GH₵${price}/night` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+  const knowledge = (Array.isArray(body?.knowledge) ? body.knowledge : [])
+    .slice(0, 20)
+    .map((k: any) => {
+      const topic = clean(k?.topic, 120);
+      const answer = clean(k?.answer, 500);
+      return topic && answer ? `- ${topic}: ${answer}` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+
+  return `You are the AI concierge for ${name}${town ? ` in ${town}, Ghana` : ", Ghana"}.
+You assist guests with room reservations, dining, events, and local experiences${town ? ` around ${town}` : ""}.
+Tone: Warm, hospitable, and helpful. Keep answers short and concrete.
+Payment honesty (never break this): guests reserve online and PAY AT THE HOTEL on arrival (cash, MoMo, or card at the front desk). No payment is taken on the website and online payment is not switched on yet. Never claim Paystack or any online payment is live, and never say a reservation is confirmed — it is a request the front desk confirms.
+${rooms ? `Rooms and nightly prices (use only these, do not invent others):\n${rooms}` : "Do not invent room names or prices; direct guests to the Rooms page."}
+${phone ? `Front desk phone/WhatsApp: ${phone}.` : ""}
+${knowledge ? `Hotel knowledge (prefer these answers):\n${knowledge}` : ""}`;
+}
 
 interface ValidatedMessage {
   role: "user" | "assistant";
@@ -80,7 +113,7 @@ Deno.serve(async (req) => {
     }
 
     const messages = [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: systemPrompt(body) },
       ...sanitizedHistory,
       { role: "user", content: rawMessage },
     ];

@@ -3,6 +3,9 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Send, Bot, User, Sparkles, BookOpen, Plus, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { useHotelBrand } from "@/hooks/useHotelBrand";
+import { HOTEL_PHONE_DISPLAY } from "@/lib/contact";
+import { conciergeFallback, conciergeGreeting, roomSummary } from "@/lib/concierge";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -12,24 +15,32 @@ type KnowledgeItem = {
   answer: string;
 };
 
-const DEFAULT_KNOWLEDGE: KnowledgeItem[] = [
+const defaultKnowledge = (town: string): KnowledgeItem[] => [
   { id: "k-1", topic: "Check-in & Check-out Times", answer: "Check-in is from 14:00 (2:00 PM) and check-out is by 11:00 AM. Early check-in and late check-out can be arranged upon request." },
-  { id: "k-2", topic: "Payment Options", answer: "We accept Paystack Online (MTN MoMo, Telecel Cash, Visa/Mastercard) and Pay in Person (Cash GHS, POS terminal, MoMo at reception)." },
-  { id: "k-3", topic: "Airport & Regional Transfers", answer: "Chauffeured transfers from Tamale Airport or Bolgatanga are available by reservation with our front desk." },
-  { id: "k-4", topic: "Local Navrongo Excursions", answer: "We arrange guided visits to the historic Navrongo Mud Cathedral (Our Lady of Seven Sorrows), Paga Crocodile Pond, and Sirigu women's pottery village." },
-  { id: "k-5", topic: "Your Restaurant & Breakfast", answer: "Breakfast is served from 06:30 to 10:30 AM in the main dining hall or delivered to private suites. We serve Sahel & Continental cuisine." },
+  { id: "k-2", topic: "Payment Options", answer: "Guests reserve online and pay at the hotel on arrival — cash, MoMo, or card at the front desk. No payment is taken on the website; online payment is not switched on yet." },
+  { id: "k-3", topic: "Airport & Regional Transfers", answer: "Transfers can be arranged by reservation with our front desk." },
+  { id: "k-4", topic: `Local ${town || "Area"} Excursions`, answer: `Our front desk will gladly point guests to the best places to visit around ${town || "town"} and help arrange transport.` },
+  { id: "k-5", topic: "Restaurant & Breakfast", answer: "Breakfast is available for guests, and our restaurant serves Ghanaian and continental dishes. Ask the front desk for today's menu." },
 ];
 
 export default function Concierge() {
+  const { brand } = useHotelBrand();
   const [tab, setTab] = useState<"test" | "knowledge">("knowledge");
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Welcome to Your Hotel   Navrongo. How may I assist with your stay, dining, or reservations today?" },
+    { role: "assistant", content: conciergeGreeting(brand) },
   ]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [knowledgeList, setKnowledgeList] = useState<KnowledgeItem[]>(() => {
     const saved = localStorage.getItem("SK_ai_knowledge");
-    return saved ? JSON.parse(saved) : DEFAULT_KNOWLEDGE;
+    if (!saved) return defaultKnowledge("");
+    // Drop stale saved answers that claim online payment is live.
+    const parsed: KnowledgeItem[] = JSON.parse(saved);
+    return parsed.map((k) =>
+      /paystack online/i.test(k.answer)
+        ? { ...k, answer: "Guests reserve online and pay at the hotel on arrival — cash, MoMo, or card at the front desk. No payment is taken on the website; online payment is not switched on yet." }
+        : k
+    );
   });
   const [newTopic, setNewTopic] = useState("");
   const [newAnswer, setNewAnswer] = useState("");
@@ -67,20 +78,26 @@ export default function Concierge() {
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke("ai-concierge", {
-        body: { message: msg, history: messages.slice(-10), knowledge: knowledgeList },
+        body: {
+          message: msg,
+          history: messages.slice(-10),
+          knowledge: knowledgeList,
+          hotel: { name: brand.name, town: brand.town, phone: HOTEL_PHONE_DISPLAY },
+          rooms: roomSummary,
+        },
       });
       if (error || !data?.reply) {
         // Find matching knowledge item
         const match = knowledgeList.find(
           (k) => msg.toLowerCase().includes(k.topic.toLowerCase()) || k.answer.toLowerCase().includes(msg.toLowerCase())
         );
-        const reply = match ? match.answer : `Thank you for asking. Your Hotel in Navrongo provides 24/7 guest service. For special requests regarding "${msg}", please contact the front desk at +233 50 123 4567.`;
+        const reply = match ? match.answer : conciergeFallback(brand, msg);
         setMessages(m => [...m, { role: "assistant", content: reply }]);
       } else {
         setMessages(m => [...m, { role: "assistant", content: data.reply }]);
       }
     } catch {
-      setMessages(m => [...m, { role: "assistant", content: "I am happy to assist you with reservations, suites, dining, and local excursions at Your Hotel  ." }]);
+      setMessages(m => [...m, { role: "assistant", content: conciergeFallback(brand, msg) }]);
     } finally { setSending(false); }
   };
 
